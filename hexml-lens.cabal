@@ -19,7 +19,6 @@ common depends
       base >=4.7 && <5
     , bytestring
     , contravariant
-    , foundation
     , hexml
     , lens
     , profunctors

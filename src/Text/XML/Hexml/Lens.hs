@@ -13,20 +13,15 @@ module Text.XML.Hexml.Lens
 
 import           Control.Lens               hiding (children)
 import qualified Data.ByteString            as Strict
-import qualified Data.ByteString.Internal   as Strict
 import qualified Data.ByteString.Lazy       as Lazy
 import           Data.ByteString.Lens
 import           Data.Functor.Contravariant
 import           Data.Profunctor.Unsafe
-import           Data.String
 import qualified Data.Text                  as Strict
 import qualified Data.Text.Encoding         as Strict
 import qualified Data.Text.Lazy             as Lazy
 import qualified Data.Text.Lazy.Encoding    as Lazy
 import           Data.Text.Lens
-import qualified Foundation                 as F
-import qualified Foundation.Array.Internal  as F
-import qualified Foundation.String          as F
 import           Text.XML.Hexml
 
 -- | Getter for the element children
@@ -98,16 +93,6 @@ instance XML String where
   iattributes  = iattributes @Strict.ByteString . unpackedChars
   nodes name_ = nodes ( name_ ^. strictUtf8)
 
-instance XML F.String where
-  _XML = foundationUtf8 . _XML
-  _contents  = _contents . firsting (from foundationUtf8)
-  _inner = _inner . from foundationUtf8
-  _outer = _outer . from foundationUtf8
-  textContents = textContents . from foundationUtf8
-  _Attribute n = _Attribute(n ^. foundationUtf8).mapping(from foundationUtf8)
-  iattributes  = iattributes . to fromString
-  nodes name_ = nodes ( name_ ^. foundationUtf8)
-
 instance XML Strict.Text where
   _XML = strictTextUtf8 . _XML
   _contents  = _contents . firsting (from strictTextUtf8)
@@ -160,12 +145,6 @@ strictTextUtf8 = iso Strict.encodeUtf8 Strict.decodeUtf8
 
 strictUtf8 :: Iso' String Strict.ByteString
 strictUtf8 = packed . strictTextUtf8
-
-foundationUtf8 :: Iso' F.String Strict.ByteString
-foundationUtf8 = iso toByteString fromByteString
-  where
-    toByteString = Strict.packBytes . F.toList . F.toBytes F.UTF8
-    fromByteString = view _1 . F.fromBytes F.UTF8 . F.fromForeignPtr . Strict.toForeignPtr
 
 multiple :: Getting [a] s a -> IndexPreservingGetter s [a]
 multiple l = dimap (getConst #. l (Const #. (:[]))) phantom
